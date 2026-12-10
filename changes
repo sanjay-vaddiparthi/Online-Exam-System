@@ -5,3 +5,8 @@ Pre-Submission Cost & Coverage Estimator Before a claim is even submitted, let a
 AI-Drafted Query Response Assistant When a claim comes back with QUERY_RAISED, let hospital desk click "Draft response with AI" — Gemini reads the specific missing items/findings and drafts a response template the desk staff can edit and submit, instead of writing from scratch. Reuses your existing Gemini wrapper and translation infra. Meaningfully cuts hospital desk effort on your highest-friction workflow stage.
 
 Similar Past Claims / Precedent Finder Since you already have ChromaDB + Jina embeddings wired up for RAG, add a reviewer-facing panel: "Show me similar past claims and how they were decided" — embed claim summaries and retrieve the nearest prior claims with their final decisions. This is genuinely out-of-the-box (precedent-based decisioning is rare in claims tech) and almost entirely reuses infrastructure you've already built — just a new embedding pass over historical Claim summaries and a retrieval endpoint.
+
+
+
+Process:
+Create Claim → Upload Scanned Document → Extract Using Offline OCR → Run AI Assessment → Detect a Discrepancy → Raise and Resolve a Query → Reviewer Approval → Track Claim Status → Ask the AI Assistant
