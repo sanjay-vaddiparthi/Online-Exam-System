@@ -30,3 +30,74 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+--------------------------------------------------------------------------
+
+Step-by-Step Demo Script
+1. Create Claim (Hospital Desk)
+Sign in at http://localhost:5173/login as Hospital Desk (hospital@apollodesk.in / Demo@1234).
+(Optional quick highlight) Open Coverage estimator (/estimator) in the sidebar, enter diagnosis Acute Appendicitis, room Deluxe suite, click Estimate coverage & out-of-pocket, then click Start claim to pre-fill the claim form.
+Or go directly to Claims → Create claim (/claims/new) and fill in:
+Claim type: Final bill review (DISCHARGE)
+Patient: K Santhosh · Age 25 · Male · Phone +1-202-555-0101
+Policy: POL-STAR-2025-8891
+Hospital: Apollo Specialty Hospital, Bengaluru (auto-selected for Hospital Desk)
+Admission → Discharge: 2026-11-24 → 2026-11-27 · ICU days: 0
+Diagnosis / ICD-10: Acute Appendicitis / K35.8
+Procedures: Laparoscopic Appendectomy
+Claimed Amount: 83800
+Click Create claim → note the new claim number (e.g., CLM-2026-XXXX) and stage Discharge Submitted.
+2. Upload Scanned Document (Hospital Desk)
+On the claim page, click Documents (/claims/<claimNumber>/documents).
+Under Add supporting evidence → Upload a file, select Document type: Discharge Summary (or Bill).
+Upload a scanned .png / .jpg image (e.g., your discharge_summary.png or any scanned bill/summary image).
+Under Optional extraction settings:
+Check This is scanned or handwritten
+Uncheck Use AI to read the document (so Step 3 runs offline OCR)
+Click Upload documents.
+3. Extract Using Offline OCR
+On the uploaded document card, expand View extracted fields and document text.
+Point out:
+Ocr Method: RAPIDOCR and Ocr Confidence
+Layout Metadata containing extracted text lines with bounding-box coordinates
+Claim Info Verification chips right on the card (Verified vs. Mismatch against the claim's patient/policy/hospital/dates/diagnosis).
+Now upload the remaining files from demo_documents/scenario-3-billing-anomaly:
+scenario-3-final-bill-duplicate.pdf as Bill (contains a duplicate Diagnostic Panel line item)
+(Tip: intentionally skip scenario-3-clinical-evidence.pdf on the first pass if you also want the AI assessment to auto-flag a missing lab report, or upload it now and have the reviewer raise a query in Step 6.)
+Point out the Consolidated summary across N documents card at the top of the Documents list (merging patient, hospital, diagnoses, procedures, combined billed total, average coverage, and any validation mismatches).
+4. Run AI Assessment
+Click Back to claim (/claims/<claimNumber>).
+Keep Use AI to help check details checked (or unchecked for pure rule-engine speed) and click Check claim details.
+5. Detect a Discrepancy
+
+Show the assessment findings on the Claim Detail screen:
+
+Bill review: Flags Duplicate Line Item (Diagnostic & Pathology Panel billed twice) and Duplicate & fraud risk score/level (plus any room-rent cap or cross-document mismatch from the scanned image if patient name/date differed!).
+Coverage checks & Policy citations: Exact policy clauses (CL-2.1, CL-4.1, CL-5.1, etc.).
+Documents still needed / Why this claim needs a closer look: Lists any missing lab evidence or flagged ambiguities.
+Notification bell in the top header receives a real-time alert for the stage transition.
+6. Raise and Resolve a Query
+Raise Query (Reviewer):
+Sign out and sign in as Claims Reviewer (reviewer@claimscopilot.ai / Demo@1234).
+Open To review (/reviewer/queue) → click the claim (/reviewer/claims/<claimNumber>).
+Select Query, target Hospital team, enter Information or documents needed (e.g., Revised Final Bill without duplicate charge, Lab Report), add a note, and click Save Query → stage becomes Query Raised (Hospital team).
+Resolve Query (Hospital Desk):
+Sign back in as Hospital Desk (hospital@apollodesk.in).
+Notice the Notification bell alert; open the claim → Documents and upload scenario-3-clinical-evidence.pdf (Lab Report) / corrected bill if desired.
+Return to Claim Details, click Send requested information, enter clarification notes (e.g., "Removed duplicate diagnostic panel line item and uploaded lab report"), keep Auto re-evaluate with AI Copilot checked, and click Submit Query Response → claim re-evaluates and routes to Human Review (Claims reviewer).
+7. Reviewer Approval
+Sign back in as Claims Reviewer (reviewer@claimscopilot.ai) and open the claim from To review (/reviewer/claims/<claimNumber>).
+Highlight the reviewer decision-support panels:
+Similar past claims & precedents (nearest historical claims, similarity %, and how they were decided)
+Duplicate & fraud risk panel
+Decision history (newest-first DESC)
+Choose Approve (or Partial Approve with adjusted amount after removing the duplicate charge), enter a short rationale, and click Save Approve → stage moves to Discharge Approved.
+8. Track Claim Status
+Click Status and history (/claims/<claimNumber>/journey) to show the visual workflow stepper, SLA deadline, pending action, and newest-first (DESC) activity timeline.
+Click Claim summary (/claims/<claimNumber>/patient-update) to show:
+Plain-language update + Estimated insurance cover vs. Estimated amount you may pay
+Read Aloud in English, Hindi, Tamil, or Telugu
+Share link → generate an expiring read-only /claims/public/<token> link (can be opened in an incognito/logged-out tab).
+9. Ask the AI Assistant
+Open Ask a question (/assistant) from the sidebar, select the claim and a language (e.g., English, Hindi, or Tamil).
+Click Speak question (microphone) or click/type a question such as "How much is covered by insurance and what deductions were applied?".
+Show the grounded answer with Claim at a glance, Information used (RAG chunk similarity scores), Read Aloud playback, and persisted chat history across reload.
