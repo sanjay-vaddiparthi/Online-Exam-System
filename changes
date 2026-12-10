@@ -10,3 +10,23 @@ Similar Past Claims / Precedent Finder Since you already have ChromaDB + Jina em
 
 Process:
 Create Claim → Upload Scanned Document → Extract Using Offline OCR → Run AI Assessment → Detect a Discrepancy → Raise and Resolve a Query → Reviewer Approval → Track Claim Status → Ask the AI Assistant
+
+# Add this import near your other imports
+from app.core.config import get_settings  # already imported above
+
+...
+
+# Replace the existing CORSMiddleware block with:
+origins = [
+    "[http://localhost:5173",%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20#%20local%20Vite%20dev](http://localhost:5173",%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20#%20local%20Vite%20dev)
+    "[http://localhost:4173",%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20#%20local%20Vite%20preview](http://localhost:4173",%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20#%20local%20Vite%20preview)
+    "[https://claimx-frontend.vercel.app",%20%20%20%20%20#%20production%20Vercel%20domain%20(update%20after%20deploy)](https://claimx-frontend.vercel.app",%20%20%20%20%20#%20production%20Vercel%20domain%20(update%20after%20deploy))
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
